@@ -1,0 +1,35 @@
+# Godot generated files
+.godot/
+.import/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Build outputs
+Builds/
+build/
+dist/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.bak

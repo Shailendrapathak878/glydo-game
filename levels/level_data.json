@@ -1,0 +1,1219 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "id": 1,
+      "width": 4,
+      "height": 4,
+      "time_limit": 0,
+      "par_moves": 2,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 1,
+          "color": "coral"
+        },
+        {
+          "side": "bottom",
+          "start": 1,
+          "length": 1,
+          "color": "teal"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "teal",
+          "origin": [
+            1,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "width": 4,
+      "height": 4,
+      "time_limit": 0,
+      "par_moves": 6,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 2,
+          "color": "coral"
+        },
+        {
+          "side": "top",
+          "start": 1,
+          "length": 1,
+          "color": "amber"
+        },
+        {
+          "side": "left",
+          "start": 2,
+          "length": 1,
+          "color": "teal"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "amber",
+          "origin": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "teal",
+          "origin": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "width": 4,
+      "height": 4,
+      "time_limit": 0,
+      "par_moves": 5,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 1,
+          "color": "coral"
+        },
+        {
+          "side": "top",
+          "start": 2,
+          "length": 1,
+          "color": "indigo"
+        },
+        {
+          "side": "bottom",
+          "start": 0,
+          "length": 2,
+          "color": "teal"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "indigo",
+          "origin": [
+            2,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "teal",
+          "origin": [
+            0,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "coral",
+          "origin": [
+            1,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "width": 4,
+      "height": 4,
+      "time_limit": 0,
+      "par_moves": 3,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 2,
+          "color": "plum"
+        },
+        {
+          "side": "left",
+          "start": 0,
+          "length": 1,
+          "color": "amber"
+        },
+        {
+          "side": "bottom",
+          "start": 2,
+          "length": 1,
+          "color": "teal"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "plum",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "amber",
+          "origin": [
+            2,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "teal",
+          "origin": [
+            2,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "width": 4,
+      "height": 5,
+      "time_limit": 0,
+      "par_moves": 8,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "top",
+          "start": 1,
+          "length": 2,
+          "color": "indigo"
+        },
+        {
+          "side": "right",
+          "start": 2,
+          "length": 2,
+          "color": "coral"
+        },
+        {
+          "side": "bottom",
+          "start": 0,
+          "length": 1,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "indigo",
+          "origin": [
+            1,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "coral",
+          "origin": [
+            0,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "amber",
+          "origin": [
+            2,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "coral",
+          "origin": [
+            1,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "width": 5,
+      "height": 5,
+      "time_limit": 60,
+      "par_moves": 6,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 2,
+          "color": "coral"
+        },
+        {
+          "side": "bottom",
+          "start": 2,
+          "length": 1,
+          "color": "teal"
+        },
+        {
+          "side": "left",
+          "start": 3,
+          "length": 1,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "teal",
+          "origin": [
+            2,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "amber",
+          "origin": [
+            3,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "teal",
+          "origin": [
+            0,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "width": 5,
+      "height": 5,
+      "time_limit": 55,
+      "par_moves": 4,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "right",
+          "start": 2,
+          "length": 2,
+          "color": "indigo"
+        },
+        {
+          "side": "top",
+          "start": 0,
+          "length": 2,
+          "color": "coral"
+        },
+        {
+          "side": "left",
+          "start": 1,
+          "length": 1,
+          "color": "plum"
+        },
+        {
+          "side": "bottom",
+          "start": 3,
+          "length": 1,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "indigo",
+          "origin": [
+            1,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "coral",
+          "origin": [
+            0,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "plum",
+          "origin": [
+            3,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "amber",
+          "origin": [
+            3,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "width": 5,
+      "height": 6,
+      "time_limit": 75,
+      "par_moves": 7,
+      "pillars": [],
+      "gates": [
+        {
+          "side": "bottom",
+          "start": 1,
+          "length": 3,
+          "color": "teal"
+        },
+        {
+          "side": "right",
+          "start": 0,
+          "length": 1,
+          "color": "coral"
+        },
+        {
+          "side": "left",
+          "start": 3,
+          "length": 2,
+          "color": "plum"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "teal",
+          "origin": [
+            1,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ],
+            [
+              2,
+              0
+            ],
+            [
+              1,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "coral",
+          "origin": [
+            0,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "plum",
+          "origin": [
+            3,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "coral",
+          "origin": [
+            0,
+            4
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "width": 5,
+      "height": 5,
+      "time_limit": 70,
+      "par_moves": 5,
+      "pillars": [
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 2,
+          "color": "coral"
+        },
+        {
+          "side": "left",
+          "start": 3,
+          "length": 1,
+          "color": "teal"
+        },
+        {
+          "side": "bottom",
+          "start": 1,
+          "length": 2,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "teal",
+          "origin": [
+            4,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "amber",
+          "origin": [
+            1,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "coral",
+          "origin": [
+            3,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "width": 5,
+      "height": 6,
+      "time_limit": 80,
+      "par_moves": 5,
+      "pillars": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "gates": [
+        {
+          "side": "top",
+          "start": 2,
+          "length": 1,
+          "color": "indigo"
+        },
+        {
+          "side": "right",
+          "start": 4,
+          "length": 1,
+          "color": "coral"
+        },
+        {
+          "side": "left",
+          "start": 0,
+          "length": 2,
+          "color": "plum"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "indigo",
+          "origin": [
+            2,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ],
+            [
+              0,
+              2
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "coral",
+          "origin": [
+            0,
+            4
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "plum",
+          "origin": [
+            2,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "coral",
+          "origin": [
+            4,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "width": 5,
+      "height": 5,
+      "time_limit": 80,
+      "par_moves": 4,
+      "pillars": [
+        [
+          2,
+          1
+        ]
+      ],
+      "gates": [
+        {
+          "side": "right",
+          "start": 2,
+          "length": 1,
+          "color": "coral"
+        },
+        {
+          "side": "bottom",
+          "start": 1,
+          "length": 1,
+          "color": "teal"
+        },
+        {
+          "side": "left",
+          "start": 0,
+          "length": 1,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            2
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": "x",
+          "inner_color": null
+        },
+        {
+          "id": "block_2",
+          "color": "teal",
+          "origin": [
+            1,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": "y",
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "amber",
+          "origin": [
+            3,
+            0
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_4",
+          "color": "teal",
+          "origin": [
+            1,
+            4
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": "y",
+          "inner_color": null
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "width": 6,
+      "height": 6,
+      "time_limit": 90,
+      "par_moves": 7,
+      "pillars": [
+        [
+          2,
+          2
+        ],
+        [
+          3,
+          3
+        ]
+      ],
+      "gates": [
+        {
+          "side": "right",
+          "start": 1,
+          "length": 2,
+          "color": "coral",
+          "switch_color": "teal",
+          "switch_after": 1
+        },
+        {
+          "side": "bottom",
+          "start": 1,
+          "length": 2,
+          "color": "indigo"
+        },
+        {
+          "side": "left",
+          "start": 4,
+          "length": 1,
+          "color": "amber"
+        }
+      ],
+      "blocks": [
+        {
+          "id": "block_1",
+          "color": "coral",
+          "origin": [
+            0,
+            1
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              1
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": "teal"
+        },
+        {
+          "id": "block_2",
+          "color": "indigo",
+          "origin": [
+            1,
+            3
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        },
+        {
+          "id": "block_3",
+          "color": "amber",
+          "origin": [
+            4,
+            4
+          ],
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "axis_lock": null,
+          "inner_color": null
+        }
+      ]
+    }
+  ]
+}
