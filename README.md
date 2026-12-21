@@ -49,14 +49,25 @@ D:\GLYDO
   ```
 
 ## How to Export Android APK
-With Godot 4.7.2 Android export templates and Android SDK configured:
+With Godot 4.7.2 Android export templates and Android SDK configured, `export_presets.cfg` provides three non-conflicting package IDs:
+- **Production (`com.glydo.puzzle`)**: `Builds/GLYDO-Production.apk` (preset `"Android"`)
+- **Shailendra Dev (`com.glydo.puzzle.dev`)**: `Builds/GLYDO-Shailendra-Dev.apk` (preset `"Android-Shailendra-Dev"`)
+- **Collaborator Dev (`com.glydo.puzzle.collab`)**: `Builds/GLYDO-Collaborator-Dev.apk` (preset `"Android-Collaborator-Dev"`)
+
 ```powershell
-Godot_v4.7.2-stable_win64_console.exe --headless --path D:\GLYDO --export-debug "Android" "D:\GLYDO\Builds\GLYDO-debug.apk"
+Godot_v4.7.2-stable_win64_console.exe --headless --path D:\GLYDO --export-debug "Android-Shailendra-Dev" "D:\GLYDO\Builds\GLYDO-Shailendra-Dev.apk"
 ```
 Install on a USB-debugging-enabled Android phone:
 ```powershell
-adb install -r D:\GLYDO\Builds\GLYDO-debug.apk
+adb install -r D:\GLYDO\Builds\GLYDO-Shailendra-Dev.apk
 ```
+
+### Android Signing Rules
+- Updating an app with the same package ID requires the same signing certificate; separate dev package IDs (`com.glydo.puzzle.dev`, `com.glydo.puzzle.collab`) allow side-by-side installation with separate debug keystores.
+- Never commit private keystores, `.jks` files, `.env` files, or signing passwords to GitHub.
+
+## Collaboration Workflow
+`main` is the shared stable branch. Developers work on personal branches (`shailendra-dev`, `collaborator-dev`) and merge via Pull Requests. See [docs/GITHUB_WORKFLOW.md](docs/GITHUB_WORKFLOW.md) for the full Git and conflict-resolution guide.
 
 ## How to Run the Backend Locally
 1. Copy `backend/.env.example` to `backend/.env` and set a strong `SECRET_KEY`.
