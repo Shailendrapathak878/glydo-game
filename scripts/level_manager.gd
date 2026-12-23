@@ -2,6 +2,28 @@ extends Node
 ## Loads, validates, and serves JSON-based level definitions.
 
 const LEVEL_DATA_PATH := "res://levels/level_data.json"
+const GENERATED_PACK_PATHS := [
+	"res://data/levels/packs/pack_001_050.json",
+	"res://data/levels/packs/pack_051_100.json",
+	"res://data/levels/packs/pack_101_150.json",
+	"res://data/levels/packs/pack_151_200.json",
+	"res://data/levels/packs/pack_201_250.json",
+	"res://data/levels/packs/pack_251_300.json",
+	"res://data/levels/packs/pack_301_350.json",
+	"res://data/levels/packs/pack_351_400.json",
+	"res://data/levels/packs/pack_401_450.json",
+	"res://data/levels/packs/pack_451_500.json",
+	"res://data/levels/packs/pack_501_550.json",
+	"res://data/levels/packs/pack_551_600.json",
+	"res://data/levels/packs/pack_601_650.json",
+	"res://data/levels/packs/pack_651_700.json",
+	"res://data/levels/packs/pack_701_750.json",
+	"res://data/levels/packs/pack_751_800.json",
+	"res://data/levels/packs/pack_801_850.json",
+	"res://data/levels/packs/pack_851_900.json",
+	"res://data/levels/packs/pack_901_950.json",
+	"res://data/levels/packs/pack_951_1000.json",
+]
 const VALID_COLORS := ["coral", "teal", "amber", "indigo", "plum"]
 const VALID_SIDES := ["top", "bottom", "left", "right"]
 
@@ -31,13 +53,34 @@ func load_levels() -> void:
 		return
 
 	var raw_levels: Array = parsed["levels"]
+	var loaded_ids := {}
 	for item in raw_levels:
 		if typeof(item) == TYPE_DICTIONARY:
 			var errs := validate_level_dict(item)
 			if errs.is_empty():
 				levels.append(item)
+				loaded_ids[int(item.get("id", 0))] = true
 			else:
 				push_warning("LevelManager: Skipping invalid level: %s" % str(errs))
+
+	# Append generated & solver-verified levels (L13-500) without overriding curated L1-12
+	for pack_path in GENERATED_PACK_PATHS:
+		if not FileAccess.file_exists(pack_path):
+			continue
+		var bf := FileAccess.open(pack_path, FileAccess.READ)
+		if bf == null:
+			continue
+		var bparsed: Variant = JSON.parse_string(bf.get_as_text())
+		bf.close()
+		if typeof(bparsed) == TYPE_DICTIONARY and bparsed.has("levels"):
+			for item in bparsed["levels"]:
+				if typeof(item) == TYPE_DICTIONARY:
+					var lid := int(item.get("id", 0))
+					if not loaded_ids.has(lid):
+						var berrs := validate_level_dict(item)
+						if berrs.is_empty():
+							levels.append(item)
+							loaded_ids[lid] = true
 
 
 func get_level_count() -> int:
@@ -54,9 +97,12 @@ func get_level(level_id: int) -> Dictionary:
 
 
 func calculate_stars(moves: int, par_moves: int) -> int:
-	if moves <= par_moves:
+	var par := maxi(1, par_moves)
+	var three_star_limit := par + int(floor(par * 0.1))
+	var two_star_limit := par + maxi(3, int(round(par * 0.35)))
+	if moves <= three_star_limit:
 		return 3
-	elif moves <= par_moves + 3:
+	elif moves <= two_star_limit:
 		return 2
 	return 1
 

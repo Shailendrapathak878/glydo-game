@@ -1,7 +1,8 @@
 class_name BoardController
 extends Control
 ## Core puzzle board controller: grid state, drag/touch axis-lock, collision clamping,
-## gate matching, exit animation, timer, boosters, and tutorial hand.
+## gate matching, exit animation, timer, boosters, Undo/Hint helpers, and REF_GAME
+## golden-sandstone segmented frame rendering.
 
 signal move_made(moves: int)
 signal blocks_changed(remaining: int)
@@ -13,12 +14,21 @@ signal freeze_changed(seconds_left: float)
 
 const AXIS_LOCK_THRESHOLD := 10.0
 const COLOR_MAP := {
-	"coral": Color("#E05A47"),
-	"teal": Color("#1E9E89"),
-	"amber": Color("#E8A838"),
-	"indigo": Color("#4A63B8"),
-	"plum": Color("#9B4D8C"),
+	"coral": Color("#C2101A"),
+	"teal": Color("#0FA58F"),
+	"amber": Color("#F39A0C"),
+	"indigo": Color("#1238D6"),
+	"plum": Color("#A617C9"),
 }
+const COLOR_STOPS := {
+	"coral": [Color("#FF4A3D"), Color("#C2101A"), Color("#8C0A12")],
+	"teal": [Color("#2FE0C0"), Color("#0FA58F"), Color("#0A7466")],
+	"amber": [Color("#FFC233"), Color("#F39A0C"), Color("#B86A05")],
+	"indigo": [Color("#2F6BFF"), Color("#1238D6"), Color("#0A2394")],
+	"plum": [Color("#E23BFF"), Color("#A617C9"), Color("#720A8C")],
+}
+const REF_W := 901.0
+const REF_H := 1600.0
 
 var grid_width: int = 4
 var grid_height: int = 4
@@ -28,6 +38,8 @@ var board_origin_px: Vector2 = Vector2.ZERO
 var pillars: Array[Vector2i] = []
 var gates: Array[Dictionary] = []
 var blocks: Array[BlockView] = []
+var initial_color_totals: Dictionary = {}
+var cleared_color_counts: Dictionary = {}
 
 var moves_count: int = 0
 var par_moves: int = 1
@@ -37,6 +49,7 @@ var is_paused: bool = false
 var is_finished: bool = false
 var freeze_remaining: float = 0.0
 var time_up_uses: int = 0
+var continue_used: bool = false
 var hammer_mode: bool = false
 var max_moves_limit: int = -1
 
@@ -50,6 +63,15 @@ var _drag_max_offset: float = 0.0
 var _drag_start_grid: Vector2i = Vector2i.ZERO
 var _collided_this_drag: bool = false
 
+# Lightweight undo history (stores move snapshots for non-exit slides)
+var _undo_stack: Array[Dictionary] = []
+
+# Visual asset cache
+var _frame_tex: Texture2D = null
+var _tile_tex: Texture2D = null
+var _stone_tex: Texture2D = null
+var _sparkle_tex: Texture2D = null
+
 # Tutorial hand (level 1 only)
 var _show_tutorial: bool = false
 var _tutorial_time: float = 0.0
@@ -58,6 +80,10 @@ var _tutorial_time: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	resized.connect(_recompute_layout)
+	_frame_tex = load("res://assets/game/board_frame.png") if ResourceLoader.exists("res://assets/game/board_frame.png") else null
+	_tile_tex = load("res://assets/game/tile_sand.png") if ResourceLoader.exists("res://assets/game/tile_sand.png") else null
+	_stone_tex = load("res://assets/ui/board/blk_stone_a.png") if ResourceLoader.exists("res://assets/ui/board/blk_stone_a.png") else (load("res://assets/game/p_stone.png") if ResourceLoader.exists("res://assets/game/p_stone.png") else null)
+	_sparkle_tex = load("res://assets/ui/win/confetti.png") if ResourceLoader.exists("res://assets/ui/win/confetti.png") else null
 
 
 func load_level(level_data: Dictionary, p_max_moves_limit: int = -1) -> void:
@@ -67,6 +93,9 @@ func load_level(level_data: Dictionary, p_max_moves_limit: int = -1) -> void:
 	blocks.clear()
 	pillars.clear()
 	gates.clear()
+	_undo_stack.clear()
+	initial_color_totals.clear()
+	cleared_color_counts.clear()
 
 	grid_width = int(level_data.get("width", 4))
 	grid_height = int(level_data.get("height", 4))
@@ -78,6 +107,7 @@ func load_level(level_data: Dictionary, p_max_moves_limit: int = -1) -> void:
 	is_finished = false
 	freeze_remaining = 0.0
 	time_up_uses = 0
+	continue_used = false
 	hammer_mode = false
 	max_moves_limit = p_max_moves_limit
 	_dragging_block = null
@@ -100,6 +130,9 @@ func load_level(level_data: Dictionary, p_max_moves_limit: int = -1) -> void:
 		bv.setup(b_def, cell_size)
 		bv.position = _grid_to_px(bv.grid_origin)
 		blocks.append(bv)
+		initial_color_totals[bv.color_name] = int(initial_color_totals.get(bv.color_name, 0)) + 1
+		if not cleared_color_counts.has(bv.color_name):
+			cleared_color_counts[bv.color_name] = 0
 
 	move_made.emit(moves_count)
 	blocks_changed.emit(blocks.size())
@@ -108,14 +141,21 @@ func load_level(level_data: Dictionary, p_max_moves_limit: int = -1) -> void:
 
 
 func _recompute_layout() -> void:
-	var top_safe := 230.0
-	var bottom_safe := 150.0
-	var avail_w := maxf(320.0, size.x - 64.0)
-	var avail_h := maxf(320.0, size.y - top_safe - bottom_safe)
-	cell_size = floorf(minf(avail_w / float(grid_width), avail_h / float(grid_height)))
+	# Match BoardSkin 901x1600 spec: grid = 73% width, frame ≈ 83% width, extra tall height between HUD & boosters
+	var s := size.x / REF_W
+	var hr := size.y / maxf(s, 0.001)
+	var extra := maxf(0.0, hr - REF_H)
+	var top_safe := (340.0) * s
+	var bottom_safe := (380.0) * s
+	var target_grid_w := size.x * 0.73
+	var avail_h := maxf(240.0, size.y - top_safe - bottom_safe)
+	cell_size = floorf(minf(target_grid_w / float(grid_width), avail_h / float(grid_height)))
 	var board_px := Vector2(grid_width * cell_size, grid_height * cell_size)
-	var usable_center_y := top_safe + (size.y - top_safe - bottom_safe) * 0.5
-	board_origin_px = Vector2((size.x - board_px.x) * 0.5, usable_center_y - board_px.y * 0.5).floor()
+	# Vertical center inside free area (matches GRID_Y=480..1138 on 901x1600, extra*0.5 on taller phones)
+	var free_top := (320.0 + extra * 0.5) * s
+	var free_bot := (1220.0 + extra * 0.5) * s
+	var center_y := (free_top + free_bot) * 0.5
+	board_origin_px = Vector2((size.x - board_px.x) * 0.5, center_y - board_px.y * 0.5).floor()
 
 	for b in blocks:
 		if is_instance_valid(b) and not b.is_exiting:
@@ -166,6 +206,51 @@ func add_extra_time(seconds: int = 30) -> bool:
 	return true
 
 
+func continue_with_time(seconds: int = 45) -> bool:
+	if continue_used:
+		return false
+	continue_used = true
+	time_remaining = float(seconds)
+	if time_limit == 0:
+		time_limit = seconds
+	is_finished = false
+	is_paused = false
+	timer_updated.emit(int(ceilf(time_remaining)))
+	return true
+
+
+func continue_with_moves(extra_moves: int = 5) -> bool:
+	if continue_used:
+		return false
+	continue_used = true
+	if max_moves_limit > 0:
+		max_moves_limit += extra_moves
+	is_finished = false
+	is_paused = false
+	move_made.emit(moves_count)
+	return true
+
+
+func get_goals_remaining() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var shape_map := {
+		"coral": "circle",
+		"teal": "diamond",
+		"amber": "triangle",
+		"indigo": "square",
+		"plum": "plus",
+	}
+	for col in initial_color_totals.keys():
+		var left := maxi(0, int(initial_color_totals[col]) - int(cleared_color_counts.get(col, 0)))
+		if left > 0:
+			out.append({
+				"color": str(col),
+				"shape": str(shape_map.get(str(col), "circle")),
+				"count": left,
+			})
+	return out
+
+
 func activate_freeze(seconds: float = 15.0) -> void:
 	freeze_remaining = seconds
 	freeze_changed.emit(freeze_remaining)
@@ -174,6 +259,47 @@ func activate_freeze(seconds: float = 15.0) -> void:
 func toggle_hammer_mode(active: bool) -> void:
 	hammer_mode = active
 	hammer_mode_changed.emit(hammer_mode)
+
+
+func undo_last_move() -> bool:
+	if is_finished or is_paused or _undo_stack.is_empty():
+		return false
+	var snap: Dictionary = _undo_stack.pop_back()
+	var bid := str(snap.get("id", ""))
+	var prev_pos: Vector2i = snap.get("origin", Vector2i.ZERO)
+	for b in blocks:
+		if is_instance_valid(b) and b.block_id == bid and not b.is_exiting:
+			b.grid_origin = prev_pos
+			b.snap_to_position(_grid_to_px(prev_pos), 0.12)
+			moves_count = max(0, int(snap.get("moves", moves_count - 1)))
+			move_made.emit(moves_count)
+			return true
+	return false
+
+
+func highlight_hint_block() -> bool:
+	if is_finished or blocks.is_empty():
+		return false
+	for b in blocks:
+		if is_instance_valid(b):
+			b.set_hint_active(false)
+	# Prefer a block whose color currently has an active matching gate
+	var target: BlockView = null
+	for b in blocks:
+		if not is_instance_valid(b) or b.is_exiting:
+			continue
+		for g in gates:
+			if _gate_active_color(g) == b.color_name:
+				target = b
+				break
+		if target != null:
+			break
+	if target == null:
+		target = blocks[0]
+	if is_instance_valid(target):
+		target.set_hint_active(true)
+		return true
+	return false
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -214,6 +340,8 @@ func _on_pointer_down(pos: Vector2) -> void:
 		return
 
 	_dragging_block = hit
+	hit.set_dragging(true)
+	hit.set_hint_active(false)
 	_drag_start_px = pos
 	_drag_block_start_px = hit.position
 	_drag_start_grid = hit.grid_origin
@@ -261,6 +389,7 @@ func _on_pointer_up() -> void:
 		return
 
 	var block := _dragging_block
+	block.set_dragging(false)
 	_dragging_block = null
 
 	var offset_px := block.position - board_origin_px
@@ -277,11 +406,14 @@ func _on_pointer_up() -> void:
 		return
 
 	if moved:
+		_undo_stack.append({"id": block.block_id, "origin": _drag_start_grid, "moves": moves_count})
+		if _undo_stack.size() > 20:
+			_undo_stack.pop_front()
 		moves_count += 1
 		move_made.emit(moves_count)
 		_play_sfx("play_slide")
 
-	block.snap_to_position(_grid_to_px(new_grid), 0.08)
+	block.snap_to_position(_grid_to_px(new_grid), 0.10)
 	_check_move_limit()
 
 
@@ -403,13 +535,15 @@ func _handle_gate_exit(block: BlockView, gate: Dictionary) -> void:
 		# Cracked shell breaks -> reveals inner color, stays on board!
 		var next_col := str(block.inner_color)
 		block.crack_shell(next_col)
-		block.snap_to_position(_grid_to_px(block.grid_origin), 0.08)
+		block.snap_to_position(_grid_to_px(block.grid_origin), 0.10)
 		_play_sfx("play_crack")
 		queue_redraw()
 		_check_move_limit()
 		return
 
 	_play_sfx("play_gate_exit")
+	_spawn_exit_sparkles(block.position + block.size * 0.5, COLOR_MAP.get(block.color_name, Color.GOLD))
+	cleared_color_counts[block.color_name] = int(cleared_color_counts.get(block.color_name, 0)) + 1
 	var dir_px := Vector2.ZERO
 	var side := str(gate["side"])
 	if side == "left":
@@ -431,7 +565,34 @@ func _handle_gate_exit(block: BlockView, gate: Dictionary) -> void:
 	)
 
 
+func _spawn_exit_sparkles(at_pos: Vector2, col: Color) -> void:
+	if _sparkle_tex == null:
+		return
+	var p := CPUParticles2D.new()
+	p.texture = _sparkle_tex
+	p.position = at_pos
+	p.one_shot = true
+	p.amount = 14
+	p.lifetime = 0.45
+	p.explosiveness = 0.9
+	p.spread = 180.0
+	p.initial_velocity_min = 90.0
+	p.initial_velocity_max = 220.0
+	p.gravity = Vector2(0, 120)
+	p.scale_amount_min = 0.5
+	p.scale_amount_max = 1.0
+	p.color = col.lightened(0.35)
+	add_child(p)
+	p.emitting = true
+	get_tree().create_timer(0.6).timeout.connect(func() -> void:
+		if is_instance_valid(p):
+			p.queue_free()
+	)
+
+
 func _remove_block_after_smash(block: BlockView) -> void:
+	cleared_color_counts[block.color_name] = int(cleared_color_counts.get(block.color_name, 0)) + 1
+	_spawn_exit_sparkles(block.position + block.size * 0.5, COLOR_MAP.get(block.color_name, Color.GOLD))
 	block.animate_smash(func() -> void:
 		blocks.erase(block)
 		if is_instance_valid(block):
@@ -474,62 +635,97 @@ func _grid_to_px(grid_pos: Vector2i) -> Vector2:
 
 
 func _draw() -> void:
+	var s := size.x / REF_W
 	var board_px := Vector2(grid_width * cell_size, grid_height * cell_size)
-	var frame_pad := 18.0
-	var active_theme := _get_active_theme()
+	var frame_pad := 46.0 * s
+	var f_rad := 68.0 * s
+	var frame := Rect2(board_origin_px - Vector2(frame_pad, frame_pad), board_px + Vector2(frame_pad * 2.0, frame_pad * 2.0))
 
-	var frame_col := Color("#5C3B24")
-	var tray_col := Color("#231915")
-	var cell_col := Color("#2F221C")
-	if active_theme == "royal_indigo":
-		frame_col = Color("#2C3566")
-		tray_col = Color("#13172E")
-		cell_col = Color("#1D2345")
-	elif active_theme == "obsidian_gold":
-		frame_col = Color("#26262C")
-		tray_col = Color("#121216")
-		cell_col = Color("#1E1E24")
+	# 1. Soft drop shadow + warm golden glow behind sandstone frame
+	_draw_box(Rect2(frame.position + Vector2(0, 10.0 * s), frame.size), int(f_rad), Color(0, 0, 0, 0.48), Color(0, 0, 0, 0), 0)
+	_draw_box(frame.grow(10.0 * s), int(f_rad + 6.0 * s), Color("ffd770", 0.22), Color(0, 0, 0, 0), 0)
 
-	# 1. Outer wooden/themed frame with brass rim
-	var outer := Rect2(board_origin_px - Vector2(frame_pad, frame_pad), board_px + Vector2(frame_pad * 2.0, frame_pad * 2.0))
-	_draw_box(outer, 24, frame_col, Color("#D4A64A"), 3)
+	# 2. Sandstone/gold rounded band (thin ~46 ref-px) + bright rim + dark contour
+	_draw_box(frame, int(f_rad), Color("cf903c"), Color("5a3414"), maxi(2, int(3.0 * s)))
+	_draw_box(frame.grow(-3.0 * s), int(maxf(8.0, f_rad - 3.0 * s)), Color("cf903c"), Color("ffe08a"), maxi(2, int(3.0 * s)))
 
-	# 2. Inner recessed board tray
-	var inner := Rect2(board_origin_px - Vector2(4, 4), board_px + Vector2(8, 8))
-	_draw_box(inner, 12, tray_col, Color(0, 0, 0, 0.5), 1)
+	# Subtle stone seam lines on the sandstone band
+	var seam := Color("8a5a28", 0.55)
+	var sx := frame.position.x + 70.0 * s
+	while sx < frame.end.x - 60.0 * s:
+		draw_line(Vector2(sx, frame.position.y + 6.0 * s), Vector2(sx, frame.position.y + frame_pad - 6.0 * s), seam, maxf(1.5, 2.0 * s))
+		draw_line(Vector2(sx + 22.0 * s, frame.end.y - frame_pad + 6.0 * s), Vector2(sx + 22.0 * s, frame.end.y - 6.0 * s), seam, maxf(1.5, 2.0 * s))
+		sx += 86.0 * s
+	var sy := frame.position.y + 80.0 * s
+	while sy < frame.end.y - 70.0 * s:
+		draw_line(Vector2(frame.position.x + 6.0 * s, sy), Vector2(frame.position.x + frame_pad - 6.0 * s, sy), seam, maxf(1.5, 2.0 * s))
+		draw_line(Vector2(frame.end.x - frame_pad + 6.0 * s, sy + 24.0 * s), Vector2(frame.end.x - 6.0 * s, sy + 24.0 * s), seam, maxf(1.5, 2.0 * s))
+		sy += 92.0 * s
 
-	# 3. Grid cells
+	# 3. Dark inner gap behind tiles
+	var inner := Rect2(board_origin_px - Vector2(10.0 * s, 10.0 * s), board_px + Vector2(20.0 * s, 20.0 * s))
+	_draw_box(inner, int(24.0 * s), Color("3a2412"), Color("7a4f2a"), maxi(1, int(2.0 * s)))
+
+	# 4. Individual sandstone grid tiles with tiny dark grout (~6 ref-px)
+	var grout := maxf(3.0, 6.0 * s)
+	var tile_rad := maxi(6, int(9.5 * s))
 	for y in range(grid_height):
 		for x in range(grid_width):
-			var cr := Rect2(board_origin_px + Vector2(x * cell_size + 3, y * cell_size + 3), Vector2(cell_size - 6, cell_size - 6))
-			_draw_box(cr, 10, cell_col, Color(1, 1, 1, 0.04), 1)
+			var cr := Rect2(board_origin_px + Vector2(x * cell_size + grout * 0.5, y * cell_size + grout * 0.5), Vector2(cell_size - grout, cell_size - grout))
+			var jitter := 0.035 * sin(float(x) * 12.9 + float(y) * 7.7)
+			var t_col := Color("b67d40").lightened(jitter)
+			_draw_box(cr, tile_rad, t_col, Color("8a5a28", 0.35), 1)
+			draw_line(cr.position + Vector2(8.0 * s, 2.5 * s), Vector2(cr.end.x - 8.0 * s, cr.position.y + 2.5 * s), Color(1.0, 0.90, 0.70, 0.22), maxf(1.5, 2.0 * s))
+			draw_line(Vector2(cr.position.x + 8.0 * s, cr.end.y - 1.5 * s), Vector2(cr.end.x - 8.0 * s, cr.end.y - 1.5 * s), Color(0.25, 0.12, 0.02, 0.38), maxf(1.5, 2.0 * s))
 
-	# 4. Stone pillars
+	# 5. Cracked grey stone cobblestone pillars (unmovable obstacles)
 	for p in pillars:
-		var pr := Rect2(board_origin_px + Vector2(p.x * cell_size + 6, p.y * cell_size + 6), Vector2(cell_size - 12, cell_size - 12))
-		_draw_box(pr, 12, Color("#4D525E"), Color("#7D8596"), 2)
-		draw_line(pr.position + Vector2(10, 10), pr.end - Vector2(10, 10), Color(0, 0, 0, 0.35), 3.0)
-		draw_line(Vector2(pr.end.x - 10, pr.position.y + 10), Vector2(pr.position.x + 10, pr.end.y - 10), Color(0, 0, 0, 0.35), 3.0)
+		var pr := Rect2(board_origin_px + Vector2(p.x * cell_size + 2.0 * s, p.y * cell_size + 2.0 * s), Vector2(cell_size - 4.0 * s, cell_size - 4.0 * s))
+		_draw_box(Rect2(pr.position + Vector2(0, 4.0 * s), pr.size), int(12.0 * s), Color(0, 0, 0, 0.34), Color(0, 0, 0, 0), 0)
+		if _stone_tex != null:
+			draw_texture_rect(_stone_tex, pr, false)
+		else:
+			_draw_box(pr, int(12.0 * s), Color("#5A5F6E"), Color("#8E96A8"), 2)
 
-	# 5. Gates on board boundaries
+	# 6. Sandstone/gold exit gate posts + protruding glossy colored bars with cream-white symbol
 	for g in gates:
-		var g_col: Color = COLOR_MAP.get(_gate_active_color(g), Color.WHITE)
+		var g_cname := _gate_active_color(g)
+		var g_stops: Array = COLOR_STOPS.get(g_cname, COLOR_STOPS["coral"])
+		var g_hi: Color = g_stops[0]
+		var g_mid: Color = g_stops[1]
+		var g_dark: Color = g_stops[2]
 		var side := str(g["side"])
 		var start := int(g["start"])
 		var length := int(g["length"])
-		var gw := 14.0
 		var gr := Rect2()
-		if side == "left":
-			gr = Rect2(board_origin_px + Vector2(-gw - 2.0, start * cell_size + 6.0), Vector2(gw, length * cell_size - 12.0))
-		elif side == "right":
-			gr = Rect2(board_origin_px + Vector2(board_px.x + 2.0, start * cell_size + 6.0), Vector2(gw, length * cell_size - 12.0))
-		elif side == "top":
-			gr = Rect2(board_origin_px + Vector2(start * cell_size + 6.0, -gw - 2.0), Vector2(length * cell_size - 12.0, gw))
+		var post_a := Rect2()
+		var post_b := Rect2()
+		var pad_g := 10.0 * s
+		if side == "top":
+			gr = Rect2(board_origin_px + Vector2(start * cell_size + pad_g, -58.0 * s), Vector2(length * cell_size - pad_g * 2.0, 52.0 * s))
+			post_a = Rect2(gr.position.x - 22.0 * s, gr.position.y - 6.0 * s, 24.0 * s, 64.0 * s)
+			post_b = Rect2(gr.end.x - 2.0 * s, gr.position.y - 6.0 * s, 24.0 * s, 64.0 * s)
 		elif side == "bottom":
-			gr = Rect2(board_origin_px + Vector2(start * cell_size + 6.0, board_px.y + 2.0), Vector2(length * cell_size - 12.0, gw))
-		_draw_box(gr, 7, g_col, Color("#F6D37A"), 2)
+			gr = Rect2(board_origin_px + Vector2(start * cell_size + pad_g, board_px.y + 6.0 * s), Vector2(length * cell_size - pad_g * 2.0, 52.0 * s))
+			post_a = Rect2(gr.position.x - 22.0 * s, gr.position.y - 6.0 * s, 24.0 * s, 64.0 * s)
+			post_b = Rect2(gr.end.x - 2.0 * s, gr.position.y - 6.0 * s, 24.0 * s, 64.0 * s)
+		elif side == "left":
+			gr = Rect2(board_origin_px + Vector2(-58.0 * s, start * cell_size + pad_g), Vector2(52.0 * s, length * cell_size - pad_g * 2.0))
+			post_a = Rect2(gr.position.x - 6.0 * s, gr.position.y - 22.0 * s, 64.0 * s, 24.0 * s)
+			post_b = Rect2(gr.position.x - 6.0 * s, gr.end.y - 2.0 * s, 64.0 * s, 24.0 * s)
+		else:
+			gr = Rect2(board_origin_px + Vector2(board_px.x + 6.0 * s, start * cell_size + pad_g), Vector2(52.0 * s, length * cell_size - pad_g * 2.0))
+			post_a = Rect2(gr.position.x - 6.0 * s, gr.position.y - 22.0 * s, 64.0 * s, 24.0 * s)
+			post_b = Rect2(gr.position.x - 6.0 * s, gr.end.y - 2.0 * s, 64.0 * s, 24.0 * s)
+		# Glossy gate bar
+		_draw_box(gr, int(14.0 * s), g_dark, Color("241206"), maxi(1, int(2.0 * s)))
+		_draw_box(gr.grow(-3.0 * s), int(11.0 * s), g_mid, g_hi.lightened(0.25), maxi(1, int(2.0 * s)))
+		_draw_gate_symbol(gr.get_center(), g_cname, minf(gr.size.x, gr.size.y) * 0.30)
+		# Gold/sandstone gate posts
+		for pst in [post_a, post_b]:
+			_draw_box(pst, int(6.0 * s), Color("d9a24a"), Color("fff0b8", 0.85), maxi(1, int(2.0 * s)))
 
-	# 6. Level 1 tutorial hand indicator
+	# 7. Level 1 tutorial hand indicator
 	if _show_tutorial and not blocks.is_empty():
 		var first := blocks[0]
 		if is_instance_valid(first):
@@ -537,8 +733,31 @@ func _draw() -> void:
 			var start_c := _grid_to_px(first.grid_origin) + Vector2(cell_size * 0.5, cell_size * 0.5)
 			var end_c := start_c + Vector2(cell_size * 2.5, 0)
 			var hand_pos := start_c.lerp(end_c, phase)
-			draw_circle(hand_pos, 22.0, Color(1, 1, 1, 0.25))
-			draw_circle(hand_pos, 13.0, Color(1, 1, 1, 0.85))
+			draw_circle(hand_pos, 26.0 * s, Color(1, 0.96, 0.72, 0.32))
+			draw_circle(hand_pos, 15.0 * s, Color(1, 1, 1, 0.92))
+
+
+func _draw_gate_symbol(center: Vector2, p_color: String, r: float) -> void:
+	var col := Color(1, 1, 1, 0.96)
+	var w := 3.5
+	match p_color:
+		"coral":
+			draw_arc(center, r, 0.0, TAU, 24, col, w, true)
+		"teal":
+			draw_polyline(PackedVector2Array([
+				center + Vector2(0, -r), center + Vector2(r, 0),
+				center + Vector2(0, r), center + Vector2(-r, 0), center + Vector2(0, -r)
+			]), col, w, true)
+		"amber":
+			draw_polyline(PackedVector2Array([
+				center + Vector2(0, -r), center + Vector2(r, r * 0.8),
+				center + Vector2(-r, r * 0.8), center + Vector2(0, -r)
+			]), col, w, true)
+		"indigo":
+			draw_rect(Rect2(center - Vector2(r * 0.8, r * 0.8), Vector2(r * 1.6, r * 1.6)), col, false, w)
+		"plum":
+			draw_line(center - Vector2(r, 0), center + Vector2(r, 0), col, w + 0.5, true)
+			draw_line(center - Vector2(0, r), center + Vector2(0, r), col, w + 0.5, true)
 
 
 func _draw_box(rect: Rect2, rad: int, bg: Color, border: Color, border_w: int) -> void:
@@ -554,10 +773,3 @@ func _play_sfx(method_name: String) -> void:
 	var am := get_node_or_null("/root/AudioManager")
 	if am != null and am.has_method(method_name):
 		am.call(method_name)
-
-
-func _get_active_theme() -> String:
-	var sm := get_node_or_null("/root/SaveManager")
-	if sm != null:
-		return str(sm.data.get("active_theme", "classic_wood"))
-	return "classic_wood"

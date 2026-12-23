@@ -30,6 +30,10 @@ dist/
 # Logs
 *.log
 
+# Verification screenshots
+screenshots/
+previews/
+
 # Temporary files
 *.tmp
 *.bak

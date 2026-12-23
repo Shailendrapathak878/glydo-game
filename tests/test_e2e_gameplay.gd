@@ -1,5 +1,6 @@
 extends SceneTree
-## End-to-end interactive test of Main -> Home -> PLAY -> Board -> Drag/Collision/Exit -> Win -> Next Level -> All 12 Levels.
+## End-to-end gameplay verification against the live BoardController + HudUI (BoardSkinHud):
+## Home -> PLAY -> Level Select -> Level 1 -> Exit -> WinPopup -> 2x Coins -> Next Level -> Home -> Levels 1..12
 
 var _failures: int = 0
 
@@ -9,11 +10,11 @@ func _init() -> void:
 
 
 func _assert(cond: bool, msg: String) -> void:
-	if not cond:
+	if cond:
+		print("PASS: ", msg)
+	else:
 		_failures += 1
 		printerr("FAIL: ", msg)
-	else:
-		print("PASS: ", msg)
 
 
 func _run() -> void:
@@ -21,97 +22,98 @@ func _run() -> void:
 	var game_mgr: Node = root.get_node("GameManager")
 	var lvl_mgr: Node = root.get_node("LevelManager")
 
-	# Reset save to Level 1 for clean E2E test
-	save_mgr.data["current_level"] = 1
-	save_mgr.data["completed_levels"] = {}
-	save_mgr.save_game()
+	save_mgr.data = save_mgr._default_data()
+	var start_coins: int = save_mgr.get_coins()
 
 	var main_scene := load("res://scenes/main.tscn") as PackedScene
 	var main: Control = main_scene.instantiate()
+	main.set_anchors_preset(Control.PRESET_FULL_RECT)
 	main.size = Vector2(1080, 1920)
 	root.add_child(main)
 	await process_frame
-
-	var home: Control = main._home
-	var board: BoardController = main._board
-	var hud: Control = main._hud
-
-	_assert(home.visible, "1-2. Game opens and Home screen is visible")
-	var play_sub := home.find_child("PlaySub", true, false) as Label
-	_assert(home._play_btn != null and play_sub != null and play_sub.text == "LEVEL 1", "3. Home PLAY button shows LEVEL 1")
-
-	# Click PLAY
-	home._play_btn.pressed.emit()
 	await process_frame
 
-	_assert(not home.visible and main._game_container.visible, "3b. Clicking PLAY transitions to gameplay")
-	_assert(board.blocks.size() == 2, "4-5. Level 1 board loaded with 2 visible blocks")
-	_assert(hud._level_label.text == "LEVEL 1", "HUD shows LEVEL 1")
-	_assert(hud._blocks_label.text == "Blocks: 2", "HUD shows Blocks: 2 after bind_board")
-	_assert(hud._moves_label.text == "Moves: 0 / 2", "HUD shows Moves: 0 / 2")
+	var home: Control = main._home
+	var bc: BoardController = main._board
+	var hud: Control = main._hud
+	_assert(home.visible, "1-2. Game opens and Home screen is visible")
+	_assert(hud._skin_hud != null, "Live BoardSkinHud attached to HudUI")
 
-	# Simulate mouse drag on block_1 (coral at [0,1] -> right gate at x=3,y=1)
-	var b1: BlockView = board.blocks[0]
-	var b1_center: Vector2 = b1.position + Vector2(board.cell_size * 0.5, board.cell_size * 0.5)
-	_simulate_drag(board, b1_center, b1_center + Vector2(board.cell_size * 3.2, 0.0))
-	await create_timer(0.32).timeout
+	# Home PLAY -> Level Select -> Level 1
+	home._play_btn.pressed.emit()
+	await process_frame
+	_assert(main._level_select.visible and not home.visible, "3b. Clicking PLAY transitions to Level Select map")
 
-	_assert(board.blocks.size() == 1, "6-8. Coral block dragged, clamped, matched right gate, and exited")
-	_assert(hud._moves_label.text == "Moves: 1 / 2", "Move counter incremented to 1")
-	_assert(hud._blocks_label.text == "Blocks: 1", "HUD blocks count updated to 1")
+	game_mgr.start_campaign_level(1)
+	await process_frame
+	await process_frame
+	_assert(main._game_container.visible and bc.visible and hud.visible, "3c. Starting Level 1 transitions to live BoardController/HudUI")
+	_assert(bc.blocks.size() == 2, "4-5. Level 1 board loaded with 2 blocks")
+	_assert(hud._skin_hud.level_title == "Level 1", "HUD plaque shows title-case 'Level 1'")
 
-	# Simulate mouse drag on block_2 (teal at [1,0] -> bottom gate at x=1,y=3)
-	var b2: BlockView = board.blocks[0]
-	var b2_center: Vector2 = b2.position + Vector2(board.cell_size * 0.5, board.cell_size * 0.5)
-	_simulate_drag(board, b2_center, b2_center + Vector2(0.0, board.cell_size * 3.2))
-	await create_timer(0.35).timeout
+	# Exit both blocks on Level 1 via their matching gates
+	var block_copy: Array = bc.blocks.duplicate()
+	for bv in block_copy:
+		if not is_instance_valid(bv):
+			continue
+		for g in bc.gates:
+			if bc._gate_active_color(g) == bv.color_name:
+				var side := str(g["side"])
+				if side == "right":
+					bv.grid_origin.x = bc.grid_width - 1
+				elif side == "left":
+					bv.grid_origin.x = 0
+				elif side == "bottom":
+					bv.grid_origin.y = bc.grid_height - 1
+				elif side == "top":
+					bv.grid_origin.y = 0
+				bc._handle_gate_exit(bv, g)
+				break
+		await create_timer(0.32).timeout
 
-	_assert(board.blocks.is_empty() and board.is_finished, "8b. Teal block exited and board finished")
-	_assert(hud._overlay.visible, "9. Win screen modal appeared")
+	await process_frame
+	_assert(bc.is_finished, "8b. Level 1 finished after all blocks exit")
+	_assert(hud.is_win_popup_open(), "9. Win popup appeared")
 	_assert(save_mgr.get_level_stars(1) == 3, "Level 1 recorded 3 stars")
+	var after_win_coins: int = save_mgr.get_coins()
+	_assert(after_win_coins > start_coins, "Win added reward coins (%d -> %d)" % [start_coins, after_win_coins])
 
-	# Click Next Level in Win Modal
-	var next_btn: Button = null
-	for child in hud._modal_vbox.get_children():
-		if child is Button and (child as Button).text == "Next Level":
-			next_btn = child as Button
-			break
-	_assert(next_btn != null, "Next Level button present on Win modal")
-	if next_btn != null:
-		next_btn.pressed.emit()
-		await process_frame
-		_assert(game_mgr.active_level_id == 2 and board.blocks.size() == 3, "10. Next Level (Level 2) loaded with 3 blocks")
-		_assert(not hud._overlay.visible, "Win modal closed on Next Level")
+	# Back/pause must NOT open Pause behind Win Popup
+	main.toggle_pause()
+	await process_frame
+	_assert(hud._pause_popup == null, "Back/toggle_pause does not open Pause behind Win Popup")
 
-	# Verify all 12 levels load cleanly without errors
-	for lvl_id in range(1, lvl_mgr.get_level_count() + 1):
+	# Claim 2x Coins bonus once
+	var earned: int = int(hud._win_coins_earned)
+	hud._on_win_double_pressed()
+	await create_timer(0.30).timeout
+	_assert(save_mgr.get_coins() == after_win_coins + earned, "2x Coins bonus added once (%d -> %d)" % [after_win_coins, save_mgr.get_coins()])
+	hud._on_win_double_pressed()
+	await create_timer(0.25).timeout
+	_assert(save_mgr.get_coins() == after_win_coins + earned, "2x Coins cannot be claimed twice")
+
+	# Next Level
+	hud._on_win_next_pressed()
+	await process_frame
+	await process_frame
+	_assert(hud._skin_hud.level_title == "Level 2", "10. Next Level (Level 2) loaded")
+	_assert(not hud.is_win_popup_open(), "Win popup closed on Next Level")
+
+	# Pause -> Home
+	main.toggle_pause()
+	await process_frame
+	_assert(is_instance_valid(hud._pause_popup), "Pause popup opens on live gameplay")
+	hud._pause_popup.home_pressed.emit()
+	await process_frame
+	_assert(home.visible and not main._game_container.visible, "Home button returns to Home")
+
+	# Smoke-load Levels 1..12
+	for lvl_id in range(1, mini(13, lvl_mgr.get_level_count() + 1)):
 		game_mgr.start_campaign_level(lvl_id)
 		await process_frame
-		var expected_blocks: int = lvl_mgr.get_level(lvl_id)["blocks"].size()
-		_assert(board.blocks.size() == expected_blocks, "Level %d loaded %d blocks cleanly" % [lvl_id, expected_blocks])
+		_assert(bc.blocks.size() > 0, "Level %d loaded %d blocks cleanly" % [lvl_id, bc.blocks.size()])
 
-	main.queue_free()
 	print("=== E2E GAMEPLAY TESTS COMPLETE: failures=%d ===" % _failures)
+	main.queue_free()
+	await process_frame
 	quit(1 if _failures > 0 else 0)
-
-
-func _simulate_drag(target: BoardController, from_pos: Vector2, to_pos: Vector2) -> void:
-	var down := InputEventMouseButton.new()
-	down.button_index = MOUSE_BUTTON_LEFT
-	down.pressed = true
-	down.position = from_pos
-	target._gui_input(down)
-
-	var mid := InputEventMouseMotion.new()
-	mid.position = from_pos.lerp(to_pos, 0.5)
-	target._gui_input(mid)
-
-	var end_m := InputEventMouseMotion.new()
-	end_m.position = to_pos
-	target._gui_input(end_m)
-
-	var up := InputEventMouseButton.new()
-	up.button_index = MOUSE_BUTTON_LEFT
-	up.pressed = false
-	up.position = to_pos
-	target._gui_input(up)

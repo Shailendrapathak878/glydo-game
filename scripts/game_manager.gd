@@ -28,6 +28,18 @@ func _notification(what: int) -> void:
 
 
 func _handle_back_button() -> void:
+	if main_node != null and main_node.has_method("close_settings_if_open") and main_node.close_settings_if_open():
+		return
+	if main_node != null and main_node.has_method("close_profile_if_open") and main_node.close_profile_if_open():
+		return
+	if main_node != null and main_node.has_method("close_shop_if_open") and main_node.close_shop_if_open():
+		return
+	if main_node != null and main_node.has_method("close_progress_if_open") and main_node.close_progress_if_open():
+		return
+	if main_node != null and main_node.has_method("close_daily_rewards_if_open") and main_node.close_daily_rewards_if_open():
+		return
+	if main_node != null and main_node.has_method("close_leaderboard_if_open") and main_node.close_leaderboard_if_open():
+		return
 	if current_screen == "game":
 		if main_node != null and main_node.has_method("toggle_pause"):
 			main_node.toggle_pause()
@@ -50,6 +62,11 @@ func go_home() -> void:
 func go_level_select() -> void:
 	current_screen = "level_select"
 	screen_changed.emit("level_select")
+
+
+func go_levels_grid() -> void:
+	current_screen = "levels_grid"
+	screen_changed.emit("levels_grid")
 
 
 func start_campaign_level(level_id: int) -> void:

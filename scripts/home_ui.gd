@@ -61,12 +61,11 @@ func _ready() -> void:
 func _connect_game_hooks() -> void:
 	play_pressed.connect(func() -> void:
 		AudioManager.play_click()
-		var cur := clampi(int(SaveManager.data.get("current_level", 1)), 1, max(1, LevelManager.get_level_count()))
-		GameManager.start_campaign_level(cur)
+		GameManager.go_level_select()
 	)
 	levels_pressed.connect(func() -> void:
 		AudioManager.play_click()
-		GameManager.go_level_select()
+		GameManager.go_levels_grid()
 	)
 	daily_pressed.connect(func() -> void:
 		AudioManager.play_click()
@@ -428,6 +427,7 @@ func _build_top() -> void:
 	xp.add_theme_stylebox_override("fill", fl)
 	xp.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	g.add_child(xp)
+	_hit(g, Rect2(24, 10, 325, 114), g, func() -> void: open_modal.emit("profile"))
 
 	_img("pill_coin.png", Vector2(430, 26), g)
 	_img("icon_coin.png", Vector2(434, 26), g)

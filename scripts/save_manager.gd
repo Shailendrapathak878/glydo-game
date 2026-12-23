@@ -24,6 +24,8 @@ func _default_data() -> Dictionary:
 		"achievements": [],
 		"daily_history": {},
 		"daily_streak": 0,
+		"daily_points": 0,
+		"daily_date": "",
 		"last_daily_date": "",
 		"last_daily_reward_date": "",
 		"challenge_records": {},
@@ -112,6 +114,7 @@ func record_level_win(level_id: int, stars: int, moves: int, time_remaining: int
 	var completed: Dictionary = data.get("completed_levels", {})
 	var prev: Dictionary = completed.get(key, {})
 	var best_stars: int = max(stars, int(prev.get("stars", 0)))
+	var star_gain: int = maxi(0, best_stars - int(prev.get("stars", 0)))
 	var prev_moves: int = int(prev.get("best_moves", 9999))
 	var best_moves: int = min(moves, prev_moves) if prev_moves > 0 else moves
 	var best_time: int = max(time_remaining, int(prev.get("best_time", 0)))
@@ -123,12 +126,32 @@ func record_level_win(level_id: int, stars: int, moves: int, time_remaining: int
 	}
 	data["completed_levels"] = completed
 
+	# Track daily leaderboard points (same 50 pts/star earned in Global)
+	var today := _today_date_str()
+	if str(data.get("daily_date", "")) != today:
+		data["daily_date"] = today
+		data["daily_points"] = 0
+	if star_gain > 0:
+		data["daily_points"] = int(data.get("daily_points", 0)) + star_gain * 50
+
 	if level_id >= int(data.get("current_level", 1)):
 		data["current_level"] = level_id + 1
 
 	data["player_level"] = 1 + int(completed.size() / 3)
 	_check_achievements()
 	save_game()
+
+
+func _today_date_str(use_utc: bool = false) -> String:
+	var dt := Time.get_date_dict_from_system(use_utc)
+	return "%04d-%02d-%02d" % [int(dt["year"]), int(dt["month"]), int(dt["day"])]
+
+
+func get_daily_points(date_override: String = "") -> int:
+	var today := date_override if not date_override.is_empty() else _today_date_str(false)
+	if str(data.get("daily_date", "")) != today:
+		return 0
+	return int(data.get("daily_points", 0))
 
 
 func get_level_stars(level_id: int) -> int:

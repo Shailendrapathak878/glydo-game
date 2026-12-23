@@ -1,0 +1,823 @@
+[gd_scene load_steps=42 format=3]
+
+[ext_resource type="Script" path="res://scripts/shop/shop_screen.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/frames/currency_pill.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/coin.png" id="3"]
+[ext_resource type="FontVariation" path="res://fonts/roboto_800.tres" id="4"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/diamond.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/plus.png" id="6"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/frames/shop_panel.png" id="7"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/banners/no_ads_banner.png" id="8"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/no_ads_tv.png" id="9"]
+[ext_resource type="Shader" path="res://shaders/vertical_tint.gdshader" id="10"]
+[ext_resource type="FontVariation" path="res://fonts/roboto_700.tres" id="11"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/bolt.png" id="12"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/buttons/green_price.png" id="13"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/flourish.png" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/shop/theme_card_jaipur_terracotta.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/shop/theme_card_ceramic_rangoli.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://scenes/shop/theme_card_slate_minimal.tscn" id="17"]
+[ext_resource type="PackedScene" path="res://scenes/shop/booster_card_hammer.tscn" id="18"]
+[ext_resource type="PackedScene" path="res://scenes/shop/booster_card_freeze_timer.tscn" id="19"]
+[ext_resource type="PackedScene" path="res://scenes/shop/booster_card_smart_hint.tscn" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/shop/booster_card_swap.tscn" id="21"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/banners/daily_gift_banner.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/daily_gift.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/buttons/gold_gift.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/icons/video.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/header_glow.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/medallion_leaves.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/laurel_left.png" id="28"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/laurel_right.png" id="29"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/decorations/cart_medallion.png" id="30"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/banners/title_plaque.png" id="31"]
+[ext_resource type="FontVariation" path="res://fonts/roboto_900.tres" id="32"]
+[ext_resource type="Texture2D" path="res://assets/ui/shop/buttons/close.png" id="33"]
+
+[sub_resource type="StyleBoxEmpty" id="s0"]
+
+[sub_resource type="StyleBoxEmpty" id="s1"]
+
+[sub_resource type="ShaderMaterial" id="s2"]
+shader = ExtResource("10")
+shader_parameter/height = 44.0
+
+[sub_resource type="StyleBoxEmpty" id="s3"]
+
+[sub_resource type="StyleBoxEmpty" id="s4"]
+
+[sub_resource type="ShaderMaterial" id="s5"]
+shader = ExtResource("10")
+shader_parameter/height = 62.0
+
+[sub_resource type="StyleBoxEmpty" id="s6"]
+
+[sub_resource type="StyleBoxFlat" id="s7"]
+bg_color = Color(0.106, 0.071, 0.188, 0.96)
+border_color = Color(0.788, 0.573, 0.278, 1.00)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+
+[node name="ShopScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.039, 0.024, 0.063, 0.38)
+
+[node name="Stage" type="Control" parent="."]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 756.0
+offset_bottom = 1344.0
+mouse_filter = 2
+
+[node name="CurrencyBar" type="Control" parent="Stage"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 756.0
+offset_bottom = 100.0
+mouse_filter = 2
+
+[node name="CoinPill" type="TextureRect" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 322.0
+offset_top = 29.0
+offset_right = 472.0
+offset_bottom = 73.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Coin" type="TextureRect" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 304.0
+offset_top = 27.0
+offset_right = 352.0
+offset_bottom = 75.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Coins" type="Label" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 350.0
+offset_top = 35.0
+offset_right = 432.0
+offset_bottom = 67.0
+mouse_filter = 2
+text = "790"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+
+[node name="GemPill" type="TextureRect" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 509.0
+offset_top = 29.0
+offset_right = 659.0
+offset_bottom = 73.0
+mouse_filter = 2
+texture = ExtResource("2")
+expand_mode = 1
+
+[node name="Gem" type="TextureRect" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 489.0
+offset_top = 29.0
+offset_right = 543.0
+offset_bottom = 75.0
+mouse_filter = 2
+texture = ExtResource("5")
+expand_mode = 1
+
+[node name="Diamonds" type="Label" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 540.0
+offset_top = 35.0
+offset_right = 618.0
+offset_bottom = 67.0
+mouse_filter = 2
+text = "10"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+
+[node name="AddCoins" type="Button" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 425.0
+offset_top = 29.0
+offset_right = 471.0
+offset_bottom = 75.0
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = SubResource("s0")
+theme_override_styles/pressed = SubResource("s0")
+theme_override_styles/hover = SubResource("s0")
+theme_override_styles/disabled = SubResource("s0")
+theme_override_styles/focus = SubResource("s0")
+
+[node name="Art" type="TextureRect" parent="Stage/CurrencyBar/AddCoins"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = 41.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+
+[node name="AddDiamonds" type="Button" parent="Stage/CurrencyBar"]
+layout_mode = 0
+offset_left = 613.0
+offset_top = 29.0
+offset_right = 659.0
+offset_bottom = 75.0
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = SubResource("s1")
+theme_override_styles/pressed = SubResource("s1")
+theme_override_styles/hover = SubResource("s1")
+theme_override_styles/disabled = SubResource("s1")
+theme_override_styles/focus = SubResource("s1")
+
+[node name="Art" type="TextureRect" parent="Stage/CurrencyBar/AddDiamonds"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 4.0
+offset_right = 41.0
+offset_bottom = 40.0
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+
+[node name="Popup" type="Control" parent="Stage"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 756.0
+offset_bottom = 1344.0
+mouse_filter = 2
+
+[node name="Panel" type="NinePatchRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 73.0
+offset_top = 300.0
+offset_right = 1293.0
+offset_bottom = 2034.0
+mouse_filter = 0
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7")
+patch_margin_left = 104
+patch_margin_top = 104
+patch_margin_right = 104
+patch_margin_bottom = 104
+
+[node name="Scroll" type="ScrollContainer" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 82.0
+offset_top = 345.0
+offset_right = 672.0
+offset_bottom = 1150.0
+horizontal_scroll_mode = 0
+vertical_scroll_mode = 3
+scroll_deadzone = 12
+
+[node name="Content" type="VBoxContainer" parent="Stage/Popup/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 0
+mouse_filter = 1
+
+[node name="TopGap" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 29)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="NoAds" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 114)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Banner" type="TextureRect" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 0.0
+offset_right = 561.0
+offset_bottom = 114.0
+mouse_filter = 2
+texture = ExtResource("8")
+expand_mode = 1
+
+[node name="Tv" type="TextureRect" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 53.0
+offset_top = 15.0
+offset_right = 130.0
+offset_bottom = 94.0
+mouse_filter = 2
+texture = ExtResource("9")
+expand_mode = 1
+
+[node name="TitleShadow" type="Label" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 24.0
+offset_right = 407.0
+offset_bottom = 68.0
+mouse_filter = 2
+text = "NO ADS BUNDLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(0.227, 0.110, 0.031, 1.00)
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0.227, 0.110, 0.031, 1.00)
+
+[node name="Title" type="Label" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 150.0
+offset_top = 21.0
+offset_right = 407.0
+offset_bottom = 65.0
+mouse_filter = 2
+text = "NO ADS BUNDLE"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 33
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+material = SubResource("s2")
+
+[node name="Coin" type="TextureRect" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 151.0
+offset_top = 66.0
+offset_right = 173.0
+offset_bottom = 88.0
+mouse_filter = 2
+texture = ExtResource("3")
+expand_mode = 1
+
+[node name="Coins" type="Label" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 177.0
+offset_top = 64.0
+offset_right = 293.0
+offset_bottom = 90.0
+mouse_filter = 2
+text = "+500 Coins +"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("11")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+
+[node name="Bolt" type="TextureRect" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 291.0
+offset_top = 64.0
+offset_right = 313.0
+offset_bottom = 89.0
+mouse_filter = 2
+texture = ExtResource("12")
+expand_mode = 1
+
+[node name="Boosters" type="Label" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 319.0
+offset_top = 64.0
+offset_right = 411.0
+offset_bottom = 90.0
+mouse_filter = 2
+text = "2 Boosters"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("11")
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+
+[node name="NoAdsButton" type="Button" parent="Stage/Popup/Scroll/Content/NoAds"]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 29.0
+offset_right = 541.0
+offset_bottom = 88.0
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = SubResource("s3")
+theme_override_styles/pressed = SubResource("s3")
+theme_override_styles/hover = SubResource("s3")
+theme_override_styles/disabled = SubResource("s3")
+theme_override_styles/focus = SubResource("s3")
+unique_name_in_owner = true
+
+[node name="Art" type="TextureRect" parent="Stage/Popup/Scroll/Content/NoAds/NoAdsButton"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 115.0
+offset_bottom = 59.0
+mouse_filter = 2
+texture = ExtResource("13")
+expand_mode = 1
+
+[node name="NoAdsPrice" type="Label" parent="Stage/Popup/Scroll/Content/NoAds/NoAdsButton"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 10.0
+offset_right = 115.0
+offset_bottom = 46.0
+mouse_filter = 2
+text = "₹249"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+unique_name_in_owner = true
+
+[node name="Gap1" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 22)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ThemesHeading" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 40)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Left" type="TextureRect" parent="Stage/Popup/Scroll/Content/ThemesHeading"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 6.0
+offset_right = 185.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Right" type="TextureRect" parent="Stage/Popup/Scroll/Content/ThemesHeading"]
+layout_mode = 0
+offset_left = 405.0
+offset_top = 6.0
+offset_right = 544.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+flip_h = true
+
+[node name="Text" type="Label" parent="Stage/Popup/Scroll/Content/ThemesHeading"]
+layout_mode = 0
+offset_left = 185.0
+offset_top = 4.0
+offset_right = 405.0
+offset_bottom = 36.0
+mouse_filter = 2
+text = "BOARD THEMES"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.941, 0.761, 0.455, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.063, 1.00)
+
+[node name="Gap2" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 11)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ThemesMargin" type="MarginContainer" parent="Stage/Popup/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/margin_left = 31
+mouse_filter = 1
+
+[node name="Themes" type="HBoxContainer" parent="Stage/Popup/Scroll/Content/ThemesMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 19
+mouse_filter = 1
+
+[node name="jaipur_terracotta" parent="Stage/Popup/Scroll/Content/ThemesMargin/Themes" instance=ExtResource("15")]
+layout_mode = 2
+
+[node name="ceramic_rangoli" parent="Stage/Popup/Scroll/Content/ThemesMargin/Themes" instance=ExtResource("16")]
+layout_mode = 2
+
+[node name="slate_minimal" parent="Stage/Popup/Scroll/Content/ThemesMargin/Themes" instance=ExtResource("17")]
+layout_mode = 2
+
+[node name="Gap3" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BoostersHeading" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 40)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Left" type="TextureRect" parent="Stage/Popup/Scroll/Content/BoostersHeading"]
+layout_mode = 0
+offset_left = 75.0
+offset_top = 6.0
+offset_right = 214.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+
+[node name="Right" type="TextureRect" parent="Stage/Popup/Scroll/Content/BoostersHeading"]
+layout_mode = 0
+offset_left = 377.0
+offset_top = 6.0
+offset_right = 516.0
+offset_bottom = 27.0
+mouse_filter = 2
+texture = ExtResource("14")
+expand_mode = 1
+flip_h = true
+
+[node name="Text" type="Label" parent="Stage/Popup/Scroll/Content/BoostersHeading"]
+layout_mode = 0
+offset_left = 207.0
+offset_top = 4.0
+offset_right = 383.0
+offset_bottom = 36.0
+mouse_filter = 2
+text = "BOOSTERS"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.941, 0.761, 0.455, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+theme_override_constants/outline_size = 2
+theme_override_colors/font_outline_color = Color(0.231, 0.141, 0.063, 1.00)
+
+[node name="Gap4" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 11)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BoostersMargin" type="MarginContainer" parent="Stage/Popup/Scroll/Content"]
+layout_mode = 2
+theme_override_constants/margin_left = 30
+mouse_filter = 1
+
+[node name="Boosters" type="HBoxContainer" parent="Stage/Popup/Scroll/Content/BoostersMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+mouse_filter = 1
+
+[node name="hammer" parent="Stage/Popup/Scroll/Content/BoostersMargin/Boosters" instance=ExtResource("18")]
+layout_mode = 2
+
+[node name="freeze_timer" parent="Stage/Popup/Scroll/Content/BoostersMargin/Boosters" instance=ExtResource("19")]
+layout_mode = 2
+
+[node name="smart_hint" parent="Stage/Popup/Scroll/Content/BoostersMargin/Boosters" instance=ExtResource("20")]
+layout_mode = 2
+
+[node name="swap" parent="Stage/Popup/Scroll/Content/BoostersMargin/Boosters" instance=ExtResource("21")]
+layout_mode = 2
+
+[node name="Gap5" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 15)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Gift" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 78)
+layout_mode = 2
+mouse_filter = 1
+
+[node name="Banner" type="TextureRect" parent="Stage/Popup/Scroll/Content/Gift"]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 0.0
+offset_right = 585.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("22")
+expand_mode = 1
+
+[node name="Box" type="TextureRect" parent="Stage/Popup/Scroll/Content/Gift"]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 13.0
+offset_right = 107.0
+offset_bottom = 66.0
+mouse_filter = 2
+texture = ExtResource("23")
+expand_mode = 1
+
+[node name="Title" type="Label" parent="Stage/Popup/Scroll/Content/Gift"]
+layout_mode = 0
+offset_left = 111.0
+offset_top = 20.0
+offset_right = 341.0
+offset_bottom = 58.0
+mouse_filter = 2
+text = "FREE DAILY GIFT"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.992, 0.941, 0.776, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+
+[node name="GiftButton" type="Button" parent="Stage/Popup/Scroll/Content/Gift"]
+layout_mode = 0
+offset_left = 350.0
+offset_top = 13.0
+offset_right = 547.0
+offset_bottom = 65.0
+focus_mode = 0
+mouse_filter = 1
+theme_override_styles/normal = SubResource("s4")
+theme_override_styles/pressed = SubResource("s4")
+theme_override_styles/hover = SubResource("s4")
+theme_override_styles/disabled = SubResource("s4")
+theme_override_styles/focus = SubResource("s4")
+unique_name_in_owner = true
+
+[node name="Art" type="TextureRect" parent="Stage/Popup/Scroll/Content/Gift/GiftButton"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 197.0
+offset_bottom = 52.0
+mouse_filter = 2
+texture = ExtResource("24")
+expand_mode = 1
+
+[node name="GiftIcon" type="TextureRect" parent="Stage/Popup/Scroll/Content/Gift/GiftButton"]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 13.0
+offset_right = 50.0
+offset_bottom = 39.0
+mouse_filter = 2
+texture = ExtResource("25")
+expand_mode = 1
+unique_name_in_owner = true
+
+[node name="GiftText" type="Label" parent="Stage/Popup/Scroll/Content/Gift/GiftButton"]
+layout_mode = 0
+offset_left = 56.0
+offset_top = 9.0
+offset_right = 188.0
+offset_bottom = 41.0
+mouse_filter = 2
+text = "+100 COINS"
+horizontal_alignment = 0
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.290, 0.125, 0.031, 1.00)
+unique_name_in_owner = true
+
+[node name="BottomGap" type="Control" parent="Stage/Popup/Scroll/Content"]
+custom_minimum_size = Vector2(590, 23)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Glow" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 158.0
+offset_top = 160.0
+offset_right = 598.0
+offset_bottom = 350.0
+mouse_filter = 2
+texture = ExtResource("26")
+expand_mode = 1
+
+[node name="MedallionLeaves" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 300.0
+offset_top = 214.0
+offset_right = 450.0
+offset_bottom = 280.0
+mouse_filter = 2
+texture = ExtResource("27")
+expand_mode = 1
+
+[node name="LaurelLeft" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 165.0
+offset_top = 264.0
+offset_right = 215.0
+offset_bottom = 348.0
+mouse_filter = 2
+texture = ExtResource("28")
+expand_mode = 1
+
+[node name="LaurelRight" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 542.0
+offset_top = 264.0
+offset_right = 592.0
+offset_bottom = 348.0
+mouse_filter = 2
+texture = ExtResource("29")
+expand_mode = 1
+
+[node name="Medallion" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 339.0
+offset_top = 207.0
+offset_right = 417.0
+offset_bottom = 285.0
+mouse_filter = 2
+texture = ExtResource("30")
+expand_mode = 1
+
+[node name="Plaque" type="TextureRect" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 268.0
+offset_right = 563.0
+offset_bottom = 345.0
+mouse_filter = 2
+texture = ExtResource("31")
+expand_mode = 1
+
+[node name="ShopTitleShadow" type="Label" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 278.0
+offset_right = 563.0
+offset_bottom = 340.0
+mouse_filter = 2
+text = "GLYDO SHOP"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("32")
+theme_override_font_sizes/font_size = 50
+theme_override_colors/font_color = Color(0.227, 0.110, 0.031, 1.00)
+theme_override_constants/outline_size = 6
+theme_override_colors/font_outline_color = Color(0.227, 0.110, 0.031, 1.00)
+
+[node name="ShopTitle" type="Label" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 194.0
+offset_top = 275.0
+offset_right = 563.0
+offset_bottom = 337.0
+mouse_filter = 2
+text = "GLYDO SHOP"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("32")
+theme_override_font_sizes/font_size = 50
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+material = SubResource("s5")
+
+[node name="Close" type="Button" parent="Stage/Popup"]
+layout_mode = 0
+offset_left = 634.0
+offset_top = 282.0
+offset_right = 696.0
+offset_bottom = 344.0
+focus_mode = 0
+mouse_filter = 0
+theme_override_styles/normal = SubResource("s6")
+theme_override_styles/pressed = SubResource("s6")
+theme_override_styles/hover = SubResource("s6")
+theme_override_styles/disabled = SubResource("s6")
+theme_override_styles/focus = SubResource("s6")
+
+[node name="Art" type="TextureRect" parent="Stage/Popup/Close"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 62.0
+offset_bottom = 62.0
+mouse_filter = 2
+texture = ExtResource("33")
+expand_mode = 1
+
+[node name="Toast" type="Label" parent="Stage"]
+layout_mode = 0
+offset_left = 128.0
+offset_top = 1178.0
+offset_right = 628.0
+offset_bottom = 1228.0
+mouse_filter = 2
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_fonts/font = ExtResource("4")
+theme_override_font_sizes/font_size = 21
+theme_override_colors/font_color = Color(1.000, 1.000, 1.000, 1.00)
+theme_override_colors/font_shadow_color = Color(0.000, 0.000, 0.000, 0.45)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 2
+theme_override_constants/shadow_outline_size = 1
+theme_override_styles/normal = SubResource("s7")
+modulate = Color(1, 1, 1, 0)
+
+[node name="Fx" type="Control" parent="Stage"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 756.0
+offset_bottom = 1344.0
+mouse_filter = 2
+
+[node name="Tick" type="Timer" parent="."]
+wait_time = 1.0
